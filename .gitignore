@@ -1,0 +1,7 @@
+private.key
+public.key
+version.txt
+firmware.bin
+*.bin.signed
+*.uf2
+build/
