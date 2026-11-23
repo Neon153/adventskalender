@@ -1,62 +1,79 @@
-OTA-TEST
+# Adventskalender – digitaler Adventskalender mit Weihnachtsuhr auf dem Raspberry Pi Pico 2 W
 
-# Pico2W-NTP-Uhr – Raspberry Pi Pico 2 W + 1,3"-OLED + OTA-Updates
+Ein digitaler **Adventskalender** auf dem **Raspberry Pi Pico 2 W** mit einem **1,3"-OLED**
+(SH1106, 128 × 64, I2C). Das Datum kommt per **NTP** aus dem Internet; jeden Tag im Dezember lässt
+sich mit einem Druck auf den **Drehknopf** ein neues Türchen öffnen. Dazu gibt es eine
+**Weihnachtsuhr** mit Schneefall oder Kaminfeuer und eine **Temperaturanzeige** mit einem
+**BMP280/BME280**. Neue Firmware kommt **ohne USB-Kabel** auf den Pico: aus der Arduino-IDE übers
+WLAN oder automatisch aus den GitHub-Releases dieses Repositorys, in beiden Fällen nur mit gültiger
+**RSA-Signatur**.
 
-Eine Uhr auf dem **Raspberry Pi Pico 2 W**, die sich die Zeit per **NTP** aus dem Internet holt und
-auf einem **1,3"-OLED** (SH1106, 128 × 64, I2C) anzeigt. Ein **BMP280/BME280** misst Temperatur und
-Luftdruck, ein **Drehgeber** schaltet zwischen den Seiten um. Neue Firmware kommt **ohne USB-Kabel**
-auf den Pico: aus der Arduino-IDE übers WLAN oder automatisch aus den GitHub-Releases dieses
-Repositorys, in beiden Fällen nur mit gültiger **RSA-Signatur**.
-
-![Uhrseite](docs/images/uhr.png)
+![Weihnachtsuhr mit Schnee, Kaminfeuer und ein Türchen, das aufgeht](docs/images/animation.gif)
 
 ## Funktionen
 
-- **Uhrzeit per NTP** (`de.pool.ntp.org`, `ptbtime1.ptb.de`), stündlicher Abgleich,
-  **MEZ/MESZ mit automatischer Sommerzeit**
-- **Drei Seiten**, umschaltbar mit dem Drehgeber: Uhr, Klima, Tulpe
-- **Klima-Seite:** Temperatur, Luftdruck und, mit einem BME280, Luftfeuchte.
-  Ob BMP280 oder BME280 angeschlossen ist, erkennt die Firmware selbst.
+- **Adventskalender mit 24 Türchen:** Im Dezember ist Türchen N ab dem N. dran. Ein kurzer Druck
+  öffnet es mit einer kleinen Animation, dahinter steckt eine Überraschung. Zukünftige Türchen
+  zeigen nur ihre Nummer und wie viele Tage es noch dauert. Geöffnete Türchen bleiben über Neustarts
+  und Updates hinweg offen; im nächsten Dezember schließen sie sich von selbst.
+- **Weihnachtsuhr:** Datum und Uhrzeit, dahinter fallender Schnee, der über 12 Stunden kleine
+  Schneehügel bildet. Ein Dreh am Knopf schaltet auf ein **Kaminfeuer** um. Ist das heutige Türchen
+  noch zu, zeigt die Uhr oben rechts ein kleines Geschenk mit seiner Nummer.
+- **Temperatur:** Temperatur, Luftdruck mit Trend und, mit einem BME280, Luftfeuchte. Dazu ein
+  Hinweis zum Raumklima und der Verlauf von Temperatur und Luftdruck über 24 Stunden.
+- **Menü per Drehknopf:** lang drücken öffnet das Menü, drehen wählt, kurz drücken bestätigt.
+- **Einstellungen:** Datum und Uhrzeit von Hand stellen, Zeitquelle Internet/Hand,
+  Kalender zurücksetzen, Info zu WLAN und Firmware, sofort nach Updates suchen.
+- **Uhrzeit per NTP** (`de.pool.ntp.org`, `ptbtime1.ptb.de`) mit **MEZ/MESZ und automatischer
+  Sommerzeit**
 - **Internet-Update:** Der Pico prüft nach dem Verbinden und dann alle 6 Stunden das neueste
   GitHub-Release, lädt `firmware.bin`, prüft die Signatur und startet neu. Keine Portfreigabe im
   Router nötig.
 - **LAN-Upload** direkt aus der Arduino-IDE über den Netzwerkport `pico2w-uhr`
-- **Signierte Firmware:** Der Pico nimmt nur Images an, die mit dem eigenen privaten Schlüssel
-  signiert sind.
 - **Keine Zugangsdaten im Programm:** WLAN-Name und Passwort liegen im Dateisystem des Pico.
   Die Firmware kann deshalb öffentlich auf GitHub liegen.
-- **Uhr läuft immer weiter:** WLAN und Updates laufen auf Kern 0, Display, Sensor und Drehgeber auf
-  Kern 1. Auch während eines Reconnects oder Downloads tickt die Anzeige.
-- Fortschrittsbalken beim Update, Statusanzeige bis zur ersten Synchronisation,
-  serielle Befehle zur Einrichtung und Diagnose
+- **Anzeige läuft immer weiter:** WLAN, Dateisystem und Updates laufen auf Kern 0; Display,
+  Sensor, Drehknopf und Bedienung auf Kern 1.
 
-| Klima | Tulpe | Update |
+| Türchen | Überraschung | Kaminfeuer |
 |---|---|---|
-| ![Klima-Seite](docs/images/klima.png) | ![Tulpen-Seite](docs/images/tulpe.png) | ![Update-Anzeige](docs/images/update.png) |
+| ![Heutiges Türchen](docs/images/tuerchen.png) | ![Geöffnetes Türchen](docs/images/ueberraschung.png) | ![Weihnachtsuhr mit Kaminfeuer](docs/images/kamin.png) |
+| **Menü** | **Temperatur** | **Verlauf** |
+| ![Menü](docs/images/menue.png) | ![Temperatur](docs/images/temperatur.png) | ![Luftdruck über 24 Stunden](docs/images/verlauf-luftdruck.png) |
 
 ## Systemüberblick
 
 ```mermaid
 flowchart LR
-    NTP["NTP-Server<br/>de.pool.ntp.org<br/>ptbtime1.ptb.de"] -- "Uhrzeit" --> PICO
+    NTP["NTP-Server<br/>de.pool.ntp.org<br/>ptbtime1.ptb.de"] -- "Datum und Uhrzeit" --> PICO
     GH["GitHub-Releases<br/>firmware.bin, signiert"] -- "HTTPS, alle 6 h" --> PICO
     IDE["Arduino-IDE<br/>Netzwerkport"] -- "LAN-Upload, Port 2040" --> PICO
-    PICO["Raspberry Pi Pico 2 W<br/>Firmware wlan-zeit"]
+    PICO["Raspberry Pi Pico 2 W<br/>Firmware adventskalender"]
     PICO -- "I2C, GP4/GP5" --> OLED["OLED 1,3 Zoll<br/>SH1106"]
     PICO -- "I2C, GP4/GP5" --> BME["BMP280 / BME280"]
-    ENC["Drehgeber KY-040"] -- "CLK, DT" --> PICO
+    ENC["Drehknopf KY-040<br/>drehen, drücken"] -- "CLK, DT, SW" --> PICO
+    PICO --- FS["LittleFS<br/>WLAN-Daten, offene Türchen"]
 ```
 
 ## Projektstruktur
 
 ```
-wlan-zeit/
-  wlan-zeit.ino            Firmware (Arduino-Sketch, Ordnername = Sketchname)
-  private.key, public.key  Signaturschlüssel, NICHT im Repository (siehe docs/ota.md)
+adventskalender.ino        Firmware (Arduino-Sketch)
+private.key, public.key    Signaturschlüssel, NICHT im Repository (siehe docs/ota.md)
 tools/
   platform.local.txt       Ergänzung für den Pico-Core: signierte Netzwerk-Uploads, firmware.bin
 docs/                      Ausführliche Dokumentation
 ```
+
+Das Repository ist selbst der Sketch-Ordner. Die Arduino-IDE verlangt, dass der Ordner so heißt
+wie der Sketch. Deshalb beim Klonen den Zielordner `adventskalender` angeben:
+
+```bash
+git clone https://github.com/Neon153/Adventskalender.git adventskalender
+```
+
+Die Ordner `docs/` und `tools/` stören beim Kompilieren nicht; die IDE übersetzt nur die Dateien im
+Hauptordner.
 
 ## Schnellstart
 
@@ -68,19 +85,22 @@ docs/                      Ausführliche Dokumentation
    Bibliothek **U8g2** über den Bibliotheksverwalter.
 3. **Werkzeuge-Menü einstellen:**
    - Board: *Raspberry Pi Pico 2W*
-   - Flash Size: **4MB (Sketch: 2MB, FS: 2MB)** (ohne Dateisystem kein OTA)
+   - Flash Size: **4MB (Sketch: 2MB, FS: 2MB)** (ohne Dateisystem kein OTA und kein Speicher für
+     die Türchen)
    - WiFi Region: **Germany**
-4. **Signaturschlüssel erzeugen** im Ordner `wlan-zeit/`:
+4. **Signaturschlüssel erzeugen** im Sketch-Ordner `adventskalender/`:
    ```bash
    openssl genrsa -out private.key 2048
    openssl rsa -in private.key -pubout -out public.key
    ```
-   `private.key` sichern und **nie** hochladen. Danach `tools/platform.local.txt` in den Ordner des
-   Cores kopieren, siehe [docs/ota.md](docs/ota.md#signatur).
+   `private.key` sichern und **nie** hochladen. Wer schon Schlüssel hat, kopiert die vorhandenen in
+   den Ordner, statt neue zu erzeugen. Danach `tools/platform.local.txt` in den Ordner des Cores
+   kopieren, siehe [docs/ota.md](docs/ota.md#signatur).
 5. **Erster Upload per USB:** BOOTSEL gedrückt halten, Pico einstecken, Port *UF2 Board* wählen,
    hochladen.
 6. **WLAN einrichten:** seriellen Monitor öffnen (115200 Baud, „Neue Zeile“), `wifi` eingeben,
-   dann SSID und Passwort. Die Uhr verbindet sich und zeigt nach wenigen Sekunden die Zeit.
+   dann SSID und Passwort. Nach wenigen Sekunden zeigt die Weihnachtsuhr Datum und Uhrzeit.
+   Ohne WLAN lässt sich die Uhrzeit auch im Menü unter *Einstellungen → Datum & Uhrzeit* stellen.
 
 Unter Linux braucht der Benutzer Zugriff auf den seriellen Port:
 `sudo usermod -aG dialout $USER`, danach neu anmelden.
@@ -92,22 +112,31 @@ GitHub-Release veröffentlichen, siehe [docs/ota.md](docs/ota.md#ein-release-ver
 
 | Dokument | Inhalt |
 |---|---|
-| [Hardware](docs/hardware.md) | Teile, Verdrahtung, Display-Controller, BMP280 vs. BME280, Drehgeber, Platzierung des Sensors |
-| [Firmware](docs/firmware.md) | Aufteilung auf die Kerne, Zeit und Zeitzone, WLAN, Display, Sensor-Treiber, Drehgeber, serielle Befehle, Konfiguration |
-| [OTA-Updates](docs/ota.md) | Signatur und Schlüssel, Release veröffentlichen, Versionslogik, Ablauf eines Updates, Sicherheit, Grenzen |
-| [Fehlersuche](docs/fehlersuche.md) | Typische Fehlerbilder bei Build, Upload, Display, WLAN, OTA, Sensor und Drehgeber |
+| [Bedienung](docs/bedienung.md) | Drehknopf, Menü, Weihnachtsuhr, Adventskalender, Temperatur, Einstellungen, Türchen vor Dezember testen |
+| [Überraschungen einbauen](docs/ueberraschungen.md) | Was hinter den Türchen steckt: Zeichenfläche, Text, Pixelgrafik, Animation, Beispiele |
+| [Hardware](docs/hardware.md) | Teile, Verdrahtung, Display-Controller, BMP280 vs. BME280, Drehknopf, Gehäuse |
+| [Firmware](docs/firmware.md) | Aufteilung auf die Kerne, Bildschirme, Animationen, Kalenderlogik, Zeit, WLAN, Sensor, Konfiguration |
+| [OTA-Updates](docs/ota.md) | Signatur und Schlüssel, Release veröffentlichen, Versionslogik, Umzug in ein neues Repository, Sicherheit |
+| [Fehlersuche](docs/fehlersuche.md) | Typische Fehlerbilder bei Build, Upload, Display, Bedienung, Kalender, Uhrzeit, OTA und Sensor |
 | [Entstehung (Prompts)](docs/prompts.md) | Die Prompts, mit denen das Projekt zusammen mit Claude entstanden ist, und was jeweils dabei herauskam |
 
 ## Projektstatus
 
 - Der Sketch kompiliert mit dem arduino-pico-Core 6.4.0 für den Pico 2 W ohne Warnungen:
-  518 KB Flash, 76 KB statischer RAM von 512 KB.
-- **Auf der Hardware getestet:** Uhrzeit per NTP auf dem OLED, signierte Firmware, ein
-  Internet-Update über GitHub-Releases mit dem aktuellen Download-Code. Dass mehrere Updates
-  hintereinander zuverlässig durchlaufen, ist noch nicht bestätigt.
-- **Noch nicht auf Hardware getestet:** LAN-Upload aus der IDE, Klima-Seite mit BMP280/BME280,
-  Drehgeber, Tulpen-Seite. Die Umrechnung der Sensorwerte ist gegen das Rechenbeispiel im
+  530 KB Flash, 77 KB statischer RAM von 512 KB. Geprüft mit demselben Prototyp-Generator, den die
+  Arduino-IDE 1.8 verwendet.
+- **Am PC getestet:** Kalenderlogik, Datumseditor, Schneehöhe, Verlauf, Drucktrend und die
+  Tastenerkennung kurz/lang (47 Prüfungen), dazu die Bedienabläufe durch Menü, Türchen,
+  Zurücksetzen und Uhrzeit stellen (36 Prüfungen). Die Umrechnung der von Hand gestellten Zeit
+  inklusive Sommerzeit ist gegen eine unabhängige Rechnung geprüft.
+- **Auf der Hardware getestet** (mit der Vorgängerversion, der NTP-Uhr): Uhrzeit per NTP, signierte
+  Firmware, ein Internet-Update über GitHub-Releases.
+- **Noch nicht auf Hardware getestet:** alles, was mit dem Adventskalender neu dazugekommen ist
+  (Menü, Taster, Türchen, Animationen, Temperaturseite, Uhrzeit von Hand), außerdem LAN-Upload,
+  BMP280/BME280 und Drehknopf. Die Umrechnung der Sensorwerte ist gegen das Rechenbeispiel im
   Bosch-Datenblatt geprüft (25,08 °C, 100 653 Pa).
+- Hinter den Türchen steckt noch ein Platzhalter. Die Überraschungen kommen später, siehe
+  [docs/ueberraschungen.md](docs/ueberraschungen.md).
 - Die Display-Bilder in dieser Dokumentation sind mit dem Zeichencode der Firmware und der
   U8g2-Bibliothek am PC gerendert, keine Fotos.
 - Das Repository hat noch keine Lizenz.

@@ -5,7 +5,8 @@
 - Raspberry Pi Pico 2 W (RP2350 mit WLAN-Chip CYW43439)
 - 1,3"-OLED, 128 × 64 Pixel, I2C, vier Anschlüsse (VCC, GND, SCL, SDA)
 - BMP280- oder BME280-Modul mit I2C
-- Drehgeber-Modul KY-040 (Anschlüsse CLK, DT, SW, +, GND)
+- Drehgeber-Modul KY-040 mit Taster (Anschlüsse CLK, DT, SW, +, GND); in dieser Doku auch
+  „Drehknopf“
 - Steckbrett oder Jumperkabel, USB-Kabel
 
 ## Verdrahtung
@@ -83,8 +84,8 @@ falschem Namen verkauft. Der Unterschied:
 | Chip-ID (Register 0xD0) | 0x58 | 0x60 |
 
 Die Firmware liest die Chip-ID aus und stellt sich darauf ein. Mit einem BMP280 zeigt die
-Klima-Seite bei der Feuchte `-- (BMP280)`. Welcher Chip erkannt wurde, steht beim Start im seriellen
-Monitor:
+Temperaturseite statt der Feuchte nur den Luftdruck, und der Raumklima-Hinweis richtet sich allein
+nach der Temperatur. Welcher Chip erkannt wurde, steht beim Start im seriellen Monitor:
 
 ```
 [SENS] BMP280 (ohne Feuchte) auf 0x76 gefunden
@@ -94,7 +95,11 @@ Monitor:
 
 Der Sensor misst die Temperatur **an seinem eigenen Gehäuse**. Pico, WLAN-Chip, Spannungsregler und
 Display erwärmen ihre Umgebung um einige Grad. Für brauchbare Raumtemperaturen gehört der Sensor
-an ein paar Zentimeter Kabel, weg von der Platine und nicht über dem Display.
+an ein paar Zentimeter Kabel, weg von der Platine und nicht über dem Display; im Gehäuse am besten
+unten, weil warme Luft nach oben steigt (siehe [Gehäuse](#gehäuse-konzept)).
+
+Bleibt eine Abweichung, gleicht `TEMP_OFFSET_C` sie aus: Wert mit einem anderen Thermometer
+vergleichen und die Differenz eintragen, z. B. `-1.5f`, wenn der Sensor 1,5 °C zu viel misst.
 
 ### Luftdruck und Höhe
 
@@ -113,10 +118,35 @@ Viertelperiode gegeneinander versetzt sind. Aus der Reihenfolge der Flanken ergi
 Drehrichtung. Deshalb müssen **beide** Signale angeschlossen sein.
 
 - **Rasten:** Die meisten KY-040 erzeugen pro Raste vier Signalwechsel, manche nur zwei. Muss man
-  zweimal klicken, um eine Seite weiterzukommen, setzt man `ENC_STEPS_PER_DETENT` auf `2`.
-- **Richtung:** Läuft die Seitenfolge falsch herum, setzt man `ENC_REVERSE` auf `true` oder
+  zweimal klicken, um ein Türchen oder einen Menüpunkt weiterzukommen, setzt man
+  `ENC_STEPS_PER_DETENT` auf `2`.
+- **Richtung:** Laufen Menü und Türchen falsch herum, setzt man `ENC_REVERSE` auf `true` oder
   vertauscht CLK und DT.
 - **Taster (SW):** schaltet beim Drücken gegen GND. Auf vielen Modulen fehlt der Pull-up dafür;
-  die Firmware schaltet den internen Pull-up ein. Der Taster hat derzeit keine Funktion.
+  die Firmware schaltet den internen Pull-up ein. Sie entprellt den Taster (25 ms) und
+  unterscheidet kurzes und langes Drücken (ab 0,6 s), siehe [Bedienung](bedienung.md).
 - **ADC-Pins:** GP26 bis GP28 sind normale GPIOs mit zusätzlicher ADC-Funktion. Für den Drehgeber
   werden sie digital gelesen.
+
+## Gehäuse (Konzept)
+
+Für ein Gehäuse aus blau durchscheinendem Kunststoff gibt es ein Konzept für den **hochkant
+stehenden** Aufbau. Gebaut und ausgemessen ist es noch nicht; die Maße beruhen auf einem
+geschätzten Gehäuse mit 190 × 110 × 61 mm.
+
+| Teil | Lage | Grund |
+|---|---|---|
+| Display | oben, mittig hinter einem Fenster | auf Augenhöhe; ob das Fenster nötig ist, hängt davon ab, wie gut das Display durch das Material zu lesen ist |
+| Drehknopf | Mitte der Front, Bohrung ø 7 mm | gut zu greifen |
+| BMP280/BME280 | unten links in einer abgetrennten Kammer, Lüftungslöcher in Seitenwand und Boden | weit weg vom Pico; warme Luft steigt nach oben, unten misst er die Raumluft |
+| Pico 2 W | oben rechts neben dem Display, Antenne nach oben, Abluftlöcher in der Oberseite | seine Wärme steigt vom Sensor weg; die Antenne liegt frei |
+| USB-C-Buchse | in einer langen Seitenwand, etwa 22 mm über der Standfläche | das Kabel geht seitlich weg, die Uhr steht frei |
+
+Die USB-C-Buchse ist ein kleines Breakout-Modul. Ihr 5-V-Anschluss geht über eine Schottky-Diode
+an **VSYS (Pin 39)**, GND an Pin 38. Die Diode verhindert, dass Strom in die USB-Buchse des PCs
+zurückfließt, wenn der Pico gleichzeitig per Micro-USB angeschlossen ist. So empfiehlt es auch das
+Datenblatt des Pico.
+
+Hochkant steht das Gehäuse nur auf seiner schmalen Seite. Beim Drehen am Knopf bleibt es stehen.
+Beim **Drücken** greift die Kraft etwa auf halber Höhe an, und das Gehäuse kann nach hinten
+kippen. Abhilfe: Gewicht in den Boden, eine Stütze hinten oder beim Drücken festhalten.
