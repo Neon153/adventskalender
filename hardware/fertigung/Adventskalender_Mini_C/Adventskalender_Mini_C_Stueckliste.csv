@@ -1,0 +1,43 @@
+Anzahl;Referenzen;Wert;Bauform;Bestückung;Seite;LCSC;Hersteller-Nr.;Beschreibung
+1;C1;10µF;C_0603_1608Metric;JLC;unten;C19702;Samsung CL10A106KP8NNNC;10 µF am Reglereingang (0603)
+1;C2;100nF;C_0402_1005Metric;JLC;unten;C1525;Samsung CL05B104KO5NNNC;100 nF am Flash (0402)
+2;C3 C4;15pF;C_0402_1005Metric;JLC;unten;C1548;FH 0402CG150J500NT;15 pF 50 V C0G 0402 (Quarz-Lastkondensator)
+1;C5;10µF;C_0603_1608Metric;JLC;unten;C19702;Samsung CL10A106KP8NNNC;10 µF am Reglerausgang (0603)
+1;C6;4,7µF;C_0402_1005Metric_small_pads;JLC;unten;C23733;Samsung CL05A475MP5NRNC;4,7 µF an VREG_VIN (0402, kleine Pads)
+1;C7;4,7µF;C_0402_1005Metric_small_pads;JLC;unten;C23733;Samsung CL05A475MP5NRNC;4,7 µF an VREG_FB/DVDD (0402, kleine Pads)
+9;C8 C11 C12 C13 C14 C15 C16 C17 C18;100nF;C_0402_1005Metric;JLC;unten;C1525;Samsung CL05B104KO5NNNC;100 nF 16 V X7R 0402
+1;C9;4,7µF;C_0402_1005Metric;JLC;unten;C23733;Samsung CL05A475MP5NRNC;4,7 µF an VREG_AVDD (0402)
+1;C10;4,7µF;C_0402_1005Metric;JLC;unten;C23733;Samsung CL05A475MP5NRNC;4,7 µF DVDD (0402)
+1;C19;10µF;C_0603_1608Metric;JLC;unten;C19702;Samsung CL10A106KP8NNNC;10 µF Puffer 3V3 am RP2350 (0603)
+2;C20 C21;10nF;C_0402_1005Metric;JLC;unten;C15195;Samsung CL05B103KB5NNNC;10 nF 50 V X7R 0402 (Entprellung)
+1;C22;10µF;C_0603_1608Metric;JLC;unten;C19702;Samsung CL10A106KP8NNNC;10 µF an RM2 VIN (Sendespitzen 271 mA, 0603)
+1;C23;100nF;C_0402_1005Metric;JLC;unten;C1525;Samsung CL05B104KO5NNNC;100 nF an RM2 VDDIO (0402)
+1;J1;USB-C (5 V + USB-Daten);USB_C_Receptacle_HRO_TYPE-C-31-M-12;JLC;unten;C165948;HRO TYPE-C-31-M-12;USB-C-Buchse: 5 V und USB 2.0 (Programmieren per USB, Laufwerk RP2350)
+1;L1;3,3µH;L_pol_2016;JLC;unten;C42411119;Abracon AOTA-B201610S3R3-101-T;3,3 µH 2016, gepolt (Punkt = Pad 1 = +1V1), von Raspberry Pi für RP2350 freigegeben
+1;R2;1k;R_0402_1005Metric;JLC;unten;C11702;UNI-ROYAL 0402WGF1001TCE;Serienwiderstand XOUT (Treiberleistung Quarz) (0402)
+1;R4;1k;R_0402_1005Metric;JLC;unten;C11702;UNI-ROYAL 0402WGF1001TCE;Strombegrenzung RESET (0402)
+1;R5;33;R_0402_1005Metric;JLC;unten;C25105;UNI-ROYAL 0402WGF330JTCE;Filter VREG_AVDD (0402)
+1;R6;1k;R_0402_1005Metric;JLC;unten;C11702;UNI-ROYAL 0402WGF1001TCE;BOOTSEL: QSPI_SS über 1 k nach GND (0402)
+1;R7;27;R_0402_1005Metric;JLC;unten;C25100;UNI-ROYAL 0402WGF270JTCE;USB D+ Serienwiderstand (0402)
+1;R8;27;R_0402_1005Metric;JLC;unten;C25100;UNI-ROYAL 0402WGF270JTCE;USB D- Serienwiderstand (0402)
+1;R11;5,1k;R_0402_1005Metric;JLC;unten;C25905;UNI-ROYAL 0402WGF5101TCE;CC-Pulldown: USB-C liefert 5 V (0402)
+1;R12;5,1k;R_0402_1005Metric;JLC;unten;C25905;UNI-ROYAL 0402WGF5101TCE;CC-Pulldown (0402)
+1;R13;4,7k;R_0402_1005Metric;JLC;unten;C25900;UNI-ROYAL 0402WGF4701TCE;I2C-Pull-up SDA (0402)
+1;R14;4,7k;R_0402_1005Metric;JLC;unten;C25900;UNI-ROYAL 0402WGF4701TCE;I2C-Pull-up SCL (0402)
+1;R15;470;R_0402_1005Metric;JLC;unten;C25117;UNI-ROYAL 0402WGF4700TCE;RM2 Data Out an GPIO24 (0402)
+1;R16;10k;R_0402_1005Metric;JLC;unten;C25744;UNI-ROYAL 0402WGF1002TCE;RM2 nIRQ an GPIO24 (0402)
+1;SW1;BOOTSEL;SW_SMD_3.9x3.0_TS-1088;JLC;unten;C720477;XUNPU TS-1088-AR02016;Taster BOOTSEL: gedrückt halten beim Einstecken/RESET = USB-Laufwerk
+1;SW2;RESET;SW_SMD_3.9x3.0_TS-1088;JLC;unten;C720477;XUNPU TS-1088-AR02016;Taster RESET (RUN)
+1;U1;RP2350A;RP2350-QFN-60-1EP_7x7_P0.4mm_EP3.4x3.4mm_ThermalVias;JLC;unten;C42411118;Raspberry Pi RP2350A;Mikrocontroller RP2350A, QFN-60 7x7 mm (wie im Pico 2 W)
+1;U2;AP2112K-3.3;SOT-23-5;JLC;unten;C51118;Diodes AP2112K-3.3TRG1;LDO 3,3 V 600 mA (RP2350 ~30 mA + RM2 bis 271 mA + OLED ~20 mA)
+1;U3;W25Q32JVSNIQ;SOIC-8_3.9x4.9mm_P1.27mm;JLC;unten;C5355146;Winbond W25Q32JVSNIQ;QSPI-Flash 4 MB, SOIC-8 150 mil (Sketch nutzt 4 MB: 2 MB Programm + 2 MB LittleFS)
+1;Y1;12MHz;Crystal_SMD_3225-4Pin_3.2x2.5mm;JLC;unten;C20625731;Abracon ABM8-272-T3;Quarz 12 MHz, CL 10 pF, 3225 (wie im Minimal-Design)
+1;J3;"OLED 1,3"" SH1106 I2C";OLED_1.3in_I2C_Module;Hand;oben;;;Buchsenleiste 1x4 vorne, OLED-Modul wird direkt aufgesteckt
+1;J4;Sensor BMP280/BME280;PinHeader_1x04_P2.54mm_Vertical;Hand;unten;;;Stiftleiste 1x4 hinten, Sensor per Steckkabel (Dupont)
+1;J5;Drehgeber KY-040;PinHeader_1x05_P2.54mm_Vertical;Hand;unten;;;Stiftleiste 1x5 hinten (CLK DT SW + GND), KY-040 per Steckkabel
+1;U4;RM2;RM2_Castellated;Hand;unten;;Raspberry Pi RMC20452T (SC1169);"Funkmodul RM2 (WLAN/Bluetooth), von Hand löten; Antenne ragt über die Kante"
+1;JP1;OLED Pin 1;SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm;Lötbrücke;oben;;;1-2 (oben): VCC, 2-3 (unten): GND
+1;JP2;OLED Pin 2;SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm;Lötbrücke;oben;;;3-2 (oben): VCC, 1-2 (unten): GND
+1;TP1;SWCLK;TestPoint_Pad_D1.0mm;Lötbrücke;unten;;;Testpunkt SWD (Debugger, z. B. Raspberry Pi Debug Probe)
+1;TP2;SWDIO;TestPoint_Pad_D1.0mm;Lötbrücke;unten;;;Testpunkt SWD (Debugger, z. B. Raspberry Pi Debug Probe)
+1;TP3;GND;TestPoint_Pad_D1.0mm;Lötbrücke;unten;;;Testpunkt SWD (Debugger, z. B. Raspberry Pi Debug Probe)

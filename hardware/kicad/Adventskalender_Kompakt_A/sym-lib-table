@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Adventskalender")(type "KiCad")(uri "${KIPRJMOD}/lib/Adventskalender.kicad_sym")(options "")(descr "Pico 2 W"))
+)

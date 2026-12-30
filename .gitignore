@@ -1,0 +1,26 @@
+# Signaturschlüssel: private.key darf nie veröffentlicht werden.
+# public.key lässt sich jederzeit aus private.key erzeugen, siehe docs/ota.md.
+private.key
+public.key
+
+# Build-Ausgaben; firmware.bin gehört als Anhang ins Release, nicht ins Repository
+firmware.bin
+*.bin.signed
+*.uf2
+build/
+
+# KiCad und Platinen-Generator
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
+*.dsn
+*.ses
+*.freerouting.log
+hardware/generator/lib/
+hardware/generator/freerouting.jar
+__pycache__/
+
+# Referenzdesign von Raspberry Pi Ltd., nicht unsere Dateien (Quelle steht im README dort)
+hardware/generator/ref/rp2350a_minimal/*
+!hardware/generator/ref/rp2350a_minimal/README.md

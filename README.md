@@ -3,14 +3,16 @@
 Ein digitaler **Adventskalender** auf dem **Raspberry Pi Pico 2 W** mit einem **1,3"-OLED**
 (SH1106, 128 × 64, I2C). Das Datum kommt per **NTP** aus dem Internet; jeden Tag im Dezember lässt
 sich mit einem Druck auf den **Drehknopf** ein neues Türchen öffnen. Dazu gibt es eine
-**Weihnachtsuhr** mit Schneefall oder Kaminfeuer und eine **Temperaturanzeige** mit einem
+**Weihnachtsuhr** mit Schneefall, Kaminfeuer, Polarlicht oder Silvesterfeuerwerk, einen **kleinen Planeten**, auf dem eine
+Zivilisation von 100 v. Chr. bis heute wächst, und eine **Temperaturanzeige** mit einem
 **BMP280/BME280**. Neue Firmware kommt **ohne USB-Kabel** auf den Pico: aus der Arduino-IDE übers
 WLAN oder automatisch aus GitHub-Releases, in beiden Fällen nur mit gültiger **RSA-Signatur**.
 
-Der Quelltext wird **nicht veröffentlicht**, damit die Überraschungen hinter den Türchen eine
-Überraschung bleiben. Das öffentliche Repository
-[`Neon153/adventskalender`](https://github.com/Neon153/adventskalender) enthält nur ein kurzes
-README und die Releases mit der fertigen Firmware; dort sucht der Pico nach Updates.
+> **Spoiler:** Der Quelltext zeigt, was hinter den Türchen steckt. Während des Advents 2026 lagen hier
+> deshalb nur die Releases. In dieser Dokumentation stehen die Überraschungen weiterhin nicht.
+
+Fertige Firmware liegt unter [Releases](https://github.com/Neon153/adventskalender/releases); dort
+sucht der Pico auch nach Updates.
 
 ![Weihnachtsuhr mit Schnee, Kaminfeuer und ein Türchen, das aufgeht](docs/images/animation.gif)
 
@@ -21,8 +23,13 @@ README und die Releases mit der fertigen Firmware; dort sucht der Pico nach Upda
   zeigen nur ihre Nummer und wie viele Tage es noch dauert. Geöffnete Türchen bleiben über Neustarts
   und Updates hinweg offen; im nächsten Dezember schließen sie sich von selbst.
 - **Weihnachtsuhr:** Datum und Uhrzeit, dahinter fallender Schnee, der über 12 Stunden kleine
-  Schneehügel bildet. Ein Dreh am Knopf schaltet auf ein **Kaminfeuer** um. Ist das heutige Türchen
+  Schneehügel bildet. Drehen schaltet reihum auf ein **Kaminfeuer**, ein **Polarlicht** über
+  Bergen und **Silvester**: An Neujahr um 0:00 Uhr steigen dort Raketen auf. Die zuletzt gewählte Ansicht bleibt nach einem Neustart erhalten. Ist das heutige Türchen
   noch zu, zeigt die Uhr oben rechts ein kleines Geschenk mit seiner Nummer.
+- **Kleiner Planet:** eine Welt mit Tag und Nacht, Wetter, Jahreszeiten, Pflanzen und Tieren. Vier
+  Orte entwickeln sich in 30 Tagen von der Eisenzeit bis heute, auch wenn man nicht hinschaut oder
+  der Pico aus ist. Eingreifen geht mit Regen, Sonne, Land, Samen, Wind und Ideen; ein Zeitraffer
+  zeigt die ganze Geschichte in 5 Minuten bis 1 Stunde. Spielbar ab dem 24.12.2026.
 - **Temperatur:** Temperatur, Luftdruck mit Trend und, mit einem BME280, Luftfeuchte. Dazu ein
   Hinweis zum Raumklima und der Verlauf von Temperatur und Luftdruck über 24 Stunden.
 - **Menü per Drehknopf:** lang drücken öffnet das Menü, drehen wählt, kurz drücken bestätigt.
@@ -40,12 +47,16 @@ README und die Releases mit der fertigen Firmware; dort sucht der Pico nach Upda
   Die Firmware kann deshalb öffentlich als Release liegen.
 - **Anzeige läuft immer weiter:** WLAN, Dateisystem und Updates laufen auf Kern 0; Display,
   Sensor, Drehknopf und Bedienung auf Kern 1.
+- **Notfall-Updates kommen an:** Ein Watchdog überwacht beide Kerne. Stürzt die Anzeige dreimal
+  in Folge ab, wartet der Pico im Wartungsmodus auf ein Update und sucht alle 10 Minuten danach.
 
 | Türchen | Überraschung | Kaminfeuer |
 |---|---|---|
 | ![Heutiges Türchen](docs/images/tuerchen.png) | ![Geöffnetes Türchen](docs/images/ueberraschung.png) | ![Weihnachtsuhr mit Kaminfeuer](docs/images/kamin.png) |
 | **Menü** | **Temperatur** | **Verlauf** |
 | ![Menü](docs/images/menue.png) | ![Temperatur](docs/images/temperatur.png) | ![Luftdruck über 24 Stunden](docs/images/verlauf-luftdruck.png) |
+| **Planet: Römerzeit** | **Planet: Mittelalter** | **Planet: heute** |
+| ![Römische Siedlung](docs/images/planet-roemer.png) | ![Dom und Burg](docs/images/planet-mittelalter.png) | ![Hochhaus, Fernsehturm und Glasturm](docs/images/planet-heute.png) |
 
 ## Systemüberblick
 
@@ -58,22 +69,25 @@ flowchart LR
     PICO -- "I2C, GP0/GP1" --> OLED["OLED 1,3 Zoll<br/>SH1106"]
     PICO -- "I2C, GP0/GP1" --> BME["BMP280 / BME280"]
     ENC["Drehknopf KY-040<br/>drehen, drücken"] -- "CLK, DT, SW" --> PICO
-    PICO --- FS["LittleFS<br/>WLAN-Daten, offene Türchen"]
+    PICO --- FS["LittleFS<br/>WLAN-Daten, offene Türchen,<br/>kleiner Planet"]
 ```
 
 ## Projektstruktur
 
 ```
 adventskalender.ino        Firmware (Arduino-Sketch)
+planet.h, planet_*         Kleiner Planet: Zeichnen, Rechenmodell, Ablauf (gehören zum Sketch)
 private.key, public.key    Signaturschlüssel, NICHT im Repository (siehe docs/ota.md)
 tools/
   platform.local.txt       Ergänzung für den Pico-Core: signierte Netzwerk-Uploads, firmware.bin
 docs/                      Ausführliche Dokumentation
+hardware/                  Platine (KiCad, Fertigungsdaten, Generator) und Gehäuse (OpenSCAD, STL),
+                           siehe docs/platine.md und docs/gehaeuse.md
 ```
 
 Der Projektordner ist selbst der Sketch-Ordner. Die Arduino-IDE verlangt, dass der Ordner so
-heißt wie der Sketch, also `adventskalender/`. Die Ordner `docs/` und `tools/` stören beim
-Kompilieren nicht; die IDE übersetzt nur die Dateien im Hauptordner.
+heißt wie der Sketch, also `adventskalender/`. Die Ordner `docs/`, `tools/` und `hardware/` stören
+beim Kompilieren nicht; die IDE übersetzt nur die Dateien im Hauptordner.
 
 ## Schnellstart
 
@@ -114,23 +128,29 @@ Release in `Neon153/adventskalender` veröffentlichen, siehe [docs/ota.md](docs/
 
 | Dokument | Inhalt |
 |---|---|
-| [Bedienung](docs/bedienung.md) | Drehknopf, Menü, Weihnachtsuhr, Adventskalender, Temperatur, Einstellungen, WLAN am Gerät, Türchen vor Dezember testen |
+| [Bedienung](docs/bedienung.md) | Drehknopf, Menü, Weihnachtsuhr, Adventskalender, Kleiner Planet, Temperatur, Einstellungen, WLAN am Gerät, Türchen vor Dezember testen |
 | [Überraschungen einbauen](docs/ueberraschungen.md) | Was hinter den Türchen steckt: Zeichenfläche, Text, Pixelgrafik, Animation, Beispiele |
 | [Hardware](docs/hardware.md) | Teile, Verdrahtung, Display-Controller, BMP280 vs. BME280, Drehknopf, Gehäuse |
+| [Platine](docs/platine.md) | Eigene Leiterplatte in KiCad: Frontplatte oder kompakt, Pico aufgelötet oder gesteckt, oder ganz klein mit dem RP2350A direkt auf der Platine; Bestellung bei JLCPCB |
+| [Gehäuse](docs/gehaeuse.md) | 3D-Druck-Gehäuse für die vier Platinen mit Pico: Drucken, Schrauben, Zusammenbau, Anpassen in OpenSCAD |
 | [Firmware](docs/firmware.md) | Aufteilung auf die Kerne, Bildschirme, Animationen, Kalenderlogik, Zeit, WLAN, Sensor, Konfiguration |
-| [OTA-Updates](docs/ota.md) | Signatur und Schlüssel, Release veröffentlichen, Versionslogik, Umzug in ein neues Repository, Sicherheit |
+| [OTA-Updates](docs/ota.md) | Signatur und Schlüssel, Release veröffentlichen, Versionslogik, Notfall-Patch, Umzug in ein neues Repository, Sicherheit |
 | [Fehlersuche](docs/fehlersuche.md) | Typische Fehlerbilder bei Build, Upload, Display, Bedienung, Kalender, Uhrzeit, OTA und Sensor |
 | [Entstehung (Prompts)](docs/prompts.md) | Die Prompts, mit denen das Projekt zusammen mit Claude entstanden ist, und was jeweils dabei herauskam |
 
 ## Projektstatus
 
-- Der Sketch kompiliert mit dem arduino-pico-Core 6.4.0 für den Pico 2 W ohne Warnungen:
-  552 KB Flash, 79 KB statischer RAM von 512 KB. Geprüft mit demselben Prototyp-Generator, den die
+- Der Quelltext entspricht Release `v4` und kompiliert mit dem arduino-pico-Core 6.5.0 für den Pico 2 W: 749 KB Flash,
+  145 KB statischer RAM von 512 KB. Geprüft mit demselben Prototyp-Generator, den die
   Arduino-IDE 1.8 verwendet.
 - **Am PC getestet:** Kalenderlogik, Datumseditor, Schneehöhe, Verlauf, Drucktrend und die
   Tastenerkennung kurz/lang (47 Prüfungen), dazu die Bedienabläufe durch Menü, Türchen,
   Zurücksetzen, Uhrzeit stellen, WLAN-Liste und Texteingabe (71 Prüfungen). Die Umrechnung der von Hand gestellten Zeit
   inklusive Sommerzeit ist gegen eine unabhängige Rechnung geprüft.
+- **Kleiner Planet, am PC getestet:** Der komplette Sketch lief mit nachgebildeter Uhr, Flash und
+  Drehknopf: Menü, Türchen, Speichern, Neustart, beschädigte Datei, Absturzschutz, eine Woche
+  Dauerbetrieb und zufällige Bedienung. Auf dem Pico ist er noch nicht gelaufen; die Bildrate dort
+  ist nur geschätzt.
 - **Auf der Hardware getestet** (mit der Vorgängerversion, der NTP-Uhr): Uhrzeit per NTP, signierte
   Firmware, ein Internet-Update über GitHub-Releases.
 - **Noch nicht auf Hardware getestet:** alles, was mit dem Adventskalender neu dazugekommen ist
@@ -142,4 +162,9 @@ Release in `Neon153/adventskalender` veröffentlichen, siehe [docs/ota.md](docs/
   [docs/ueberraschungen.md](docs/ueberraschungen.md).
 - Die Display-Bilder in dieser Dokumentation sind mit dem Zeichencode der Firmware und der
   U8g2-Bibliothek am PC gerendert, keine Fotos.
+- **Platine:** fünf KiCad-Projekte (vier mit dem Pico 2 W, eins mit dem RP2350A direkt auf der
+  Platine), geroutet und ohne Fehler im DRC, aber noch nicht gefertigt, siehe
+  [docs/platine.md](docs/platine.md).
+- **Gehäuse:** vier Gehäuse zum Drucken, gegen die Bauteilmaße der Platinen auf Kollisionen geprüft,
+  aber noch nicht gedruckt, siehe [docs/gehaeuse.md](docs/gehaeuse.md).
 - Das Repository hat noch keine Lizenz.
